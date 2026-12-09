@@ -2407,6 +2407,20 @@ struct MaxTempDirectorySizeSetting {
 	static Value GetSetting(const ClientContext &context);
 };
 
+struct MaxThreadsSetting {
+	using RETURN_TYPE = int64_t;
+	static constexpr const char *Name = "max_threads";
+	static constexpr const char *Description =
+	    "The maximum number of threads that a connection's queries may use. Defaults to the value of 'threads'.";
+	static constexpr const char *InputType = "BIGINT";
+	static constexpr bool IsDebug = false;
+	static constexpr bool IsDeprecated = false;
+	static Value GetDefaultValue(const DBConfig &config);
+	static constexpr SettingScopeTarget Scope = SettingScopeTarget::LOCAL_DEFAULT;
+	static constexpr idx_t SettingIndex = NEXT_SETTING_INDEX();
+	static void OnSet(SettingCallbackInfo &info, Value &input);
+};
+
 struct MaxVacuumTasksSetting {
 	using RETURN_TYPE = idx_t;
 	static constexpr const char *Name = "max_vacuum_tasks";

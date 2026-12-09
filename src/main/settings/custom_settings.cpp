@@ -1714,6 +1714,23 @@ void ThreadsSetting::OnSet(SettingCallbackInfo &info, Value &input) {
 	}
 }
 
+//===----------------------------------------------------------------------===//
+// Max Threads
+//===----------------------------------------------------------------------===//
+Value MaxThreadsSetting::GetDefaultValue(const DBConfig &config) {
+	return Value::BIGINT(Settings::Get<ThreadsSetting>(config));
+}
+
+void MaxThreadsSetting::OnSet(SettingCallbackInfo &info, Value &input) {
+	if (input.IsNull()) {
+		throw InvalidInputException("max_threads must be a positive integer");
+	}
+	auto new_val = input.GetValue<int64_t>();
+	if (new_val < 1) {
+		throw SyntaxException("Must have at least 1 thread!");
+	}
+}
+
 static void ResizeAutomaticHTTPClientPool(optional_ptr<DatabaseInstance> db, DBConfig &config,
                                           optional_idx async_threads = optional_idx()) {
 	if (!db || config.options.http_client_pool_capacity != DConstants::INVALID_INDEX) {

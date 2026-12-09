@@ -241,6 +241,7 @@ static const ConfigurationOption internal_options[] = {
     DUCKDB_SETTING_DEFAULT_FUNCTION(MaxMemorySetting),
     DUCKDB_SETTING_CALLBACK(MaxStreamingBufferSizeSetting),
     DUCKDB_GLOBAL(MaxTempDirectorySizeSetting),
+    DUCKDB_SETTING_DEFAULT_FUNCTION(MaxThreadsSetting),
     DUCKDB_SETTING(MaxVacuumTasksSetting),
     DUCKDB_SETTING(MergeJoinThresholdSetting),
     DUCKDB_SETTING(NestedLoopJoinThresholdSetting),

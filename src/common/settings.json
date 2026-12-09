@@ -1415,6 +1415,19 @@
         "custom_implementation": true
     },
     {
+        "name": "max_threads",
+        "description": "The maximum number of threads that a connection's queries may use. Defaults to the value of 'threads'.",
+        "type": "BIGINT",
+        "default_scope": "local",
+        "custom_implementation": [
+            "set"
+        ],
+        "on_callbacks": [
+            "set"
+        ],
+        "default_function": true
+    },
+    {
         "name": "max_vacuum_tasks",
         "description": "The maximum number of vacuum tasks to schedule during a checkpoint.",
         "type": "UBIGINT",
