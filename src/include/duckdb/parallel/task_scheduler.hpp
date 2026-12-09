@@ -114,4 +114,7 @@ private:
 	array<unique_ptr<TaskSchedulerQueue>, TASK_SCHEDULER_TYPE_COUNT> queues;
 };
 
+//! The maximum number of threads a connection may use: the pool size capped by 'max_threads'
+DUCKDB_API idx_t MaxConnectionThreads(ClientContext &context);
+
 } // namespace duckdb

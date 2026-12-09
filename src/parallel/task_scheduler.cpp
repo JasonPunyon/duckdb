@@ -62,6 +62,11 @@ TaskScheduler &TaskScheduler::GetScheduler(DatabaseInstance &db) {
 	return db.GetScheduler();
 }
 
+idx_t MaxConnectionThreads(ClientContext &context) {
+	return MinValue<idx_t>(TaskScheduler::GetScheduler(context).NumberOfThreads(),
+	                       Settings::Get<MaxThreadsSetting>(context));
+}
+
 unique_ptr<ProducerToken> TaskScheduler::CreateProducer() {
 	return make_uniq<ProducerToken>(queues);
 }

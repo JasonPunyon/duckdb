@@ -1,7 +1,7 @@
 #include "duckdb/parallel/meta_pipeline.hpp"
 
 #include "duckdb/execution/executor.hpp"
-#include "duckdb/main/settings.hpp"
+#include "duckdb/parallel/task_scheduler.hpp"
 
 namespace duckdb {
 
@@ -189,8 +189,7 @@ void MetaPipeline::AddRecursiveDependencies(const vector<shared_ptr<Pipeline>> &
 	// by only adding the dependencies if the source operator can likely keep all threads busy.
 	// when dependencies are forced (e.g. for DML CTEs), we always add them regardless,
 	// because the ordering is required for correctness, not just performance.
-	const auto thread_count = MinValue<idx_t>(TaskScheduler::GetScheduler(executor.context).NumberOfThreads(),
-	                                          Settings::Get<MaxThreadsSetting>(executor.context));
+	const auto thread_count = MaxConnectionThreads(executor.context);
 	for (; it != child_meta_pipelines.end(); it++) {
 		for (auto &pipeline : it->get()->pipelines) {
 			if (dependency_mode == RecursiveDependencyMode::RESPECT_PARALLELISM &&
