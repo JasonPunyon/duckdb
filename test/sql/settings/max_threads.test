@@ -1,0 +1,122 @@
+# name: test/sql/settings/max_threads.test
+# description: 'max_threads' caps query parallelism per session (or globally as an inherited default) while 'threads' sizes the shared pool
+# group: [settings]
+
+statement ok
+SET GLOBAL threads = 4;
+
+# a bare set applies to this session only
+statement ok
+SET max_threads = 2;
+
+query II
+SELECT value, scope FROM duckdb_settings() WHERE name = 'max_threads';
+----
+2	LOCAL
+
+query I
+SELECT current_setting('max_threads');
+----
+2
+
+# with no global cap, other sessions inherit the global 'threads' value
+query I con2
+SELECT current_setting('max_threads');
+----
+4
+
+# resetting the session cap falls back to 'threads'
+statement ok
+RESET max_threads;
+
+query I
+SELECT current_setting('max_threads');
+----
+4
+
+# a global cap can be set and is inherited by sessions without their own
+statement ok
+SET GLOBAL max_threads = 2;
+
+query II
+SELECT value, scope FROM duckdb_settings() WHERE name = 'max_threads';
+----
+2	GLOBAL
+
+query I con3
+SELECT current_setting('max_threads');
+----
+2
+
+# a session value overrides the global cap
+statement ok con4
+SET max_threads = 1;
+
+query I con4
+SELECT current_setting('max_threads');
+----
+1
+
+query I con3
+SELECT current_setting('max_threads');
+----
+2
+
+# resetting the session override exposes the global cap again
+statement ok con4
+RESET max_threads;
+
+query I con4
+SELECT current_setting('max_threads');
+----
+2
+
+# resetting the global cap falls back to 'threads'
+statement ok
+RESET GLOBAL max_threads;
+
+query I con3
+SELECT current_setting('max_threads');
+----
+4
+
+# validation applies at both scopes
+statement error
+SET max_threads = 0;
+----
+<REGEX>:Syntax Error.*Must have at least 1 thread.*
+
+statement error
+SET GLOBAL max_threads = 0;
+----
+<REGEX>:Syntax Error.*Must have at least 1 thread.*
+
+statement error
+SET max_threads = NULL;
+----
+Invalid Input Error: max_threads must be a positive integer
+
+# the cap takes effect without changing results
+statement ok
+CREATE TABLE mt AS SELECT i % 97 AS g, i FROM range(200000) t(i);
+
+statement ok
+SET max_threads = 1;
+
+query II
+SELECT count(*), sum(g) FROM (SELECT g FROM mt GROUP BY g);
+----
+97	4656
+
+query I
+SELECT sum(g * count) FROM (SELECT g, count(*) AS count FROM mt GROUP BY g);
+----
+9599419
+
+statement ok
+SET threads = 6;
+
+query I
+SELECT current_setting('threads');
+----
+6
